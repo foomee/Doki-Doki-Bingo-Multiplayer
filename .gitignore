@@ -1,0 +1,13 @@
+# インストールしたライブラリ
+node_modules/
+
+# 環境変数・ローカル設定ファイル
+.env
+.env.local
+
+# ビルドによって生成されたファイル
+dist/
+
+# OSが自動生成するファイル
+.DS_Store
+Thumbs.db
