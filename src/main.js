@@ -2,7 +2,13 @@
 import { db } from "./firebase.js";
 
 // Firestoreの機能を読み込む
-import { collection, addDoc, doc, getDoc } from "firebase/firestore";
+import {
+    collection,
+    addDoc,
+    doc,
+    getDoc,
+    onSnapshot
+} from "firebase/firestore";
 
 // HTML要素を取得
 const createRoomButton = document.getElementById("create-room-button");
@@ -53,8 +59,24 @@ joinRoomButton.addEventListener("click", async function() {
         // 取得したいルームを指定
         const roomRef = doc(db, "rooms", roomId);
 
-        // Firestoreからルーム情報を取得
-        const roomSnap = await getDoc(roomRef);
+        // ルーム情報の変更を監視
+        onSnapshot(roomRef, function(roomSnap) {
+
+            if (roomSnap.exists()) {
+
+                // ルームのデータを取得
+                const roomData = roomSnap.data();
+
+                joinRoomMessage.textContent = "ルームが見つかりました！";
+
+                console.log("ルーム情報:", roomData);
+
+            } else {
+                joinRoomMessage.textContent = "ルームが見つかりませんでした。";
+            }
+
+        });
+
 
         // ルームが存在するか確認
         if (roomSnap.exists()) {
