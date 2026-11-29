@@ -1,0 +1,207 @@
+* {
+  box-sizing: border-box;
+}
+
+body { 
+    margin: 0; 
+    background-color: #222;
+    color: white;
+}
+
+/* モーダルの背景 */
+.modal {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    justify-content: center;
+    align-items: center;
+
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* モーダル本体 */
+.modal-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 400px;
+    height: 250px;
+
+    border: 5px solid #ffcc00;
+    border-radius: 20px;
+
+    background-color: #222;
+    color: #ffcc00;
+
+    font-size: 60px;
+    font-weight: bold;
+}
+
+#game-area {
+    display: none;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    max-width: 1200px;
+    margin-inline: auto;
+}
+
+.left {
+    flex: 6;
+}
+
+.right {
+    flex: 4;
+}
+
+#result {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 200px;
+    height: 200px;
+
+    margin: 20px auto;
+    border: 3px solid #333;
+    border-radius: 20px;
+
+    font-size: 80px;
+    font-weight: bold;
+}
+
+@keyframes drawing {
+    from {
+        font-size: 1px;
+    }
+    to {
+        font-size: 80px;
+    }
+}
+
+#result.drawing {
+    animation: drawing 0.774s linear forwards;
+}
+
+@keyframes result-pop {
+    0% {
+        font-size: 80px;
+    }
+    50% {
+        font-size: 100px;
+    }
+    100% {
+        font-size: 80px;
+    }
+}
+
+#result.result-pop {
+    animation: result-pop 0.5s ease-in-out;
+}
+
+#draw-button {
+    display: block;
+    margin: 0 auto;
+    padding: 12px 30px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.bingo-table {
+    display: grid;
+    grid-template-rows: repeat(15, 1fr);
+    grid-auto-flow: column;
+    text-align: center;
+}
+
+.drawn  {
+    background-color: #a58400;
+}
+
+.history {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.event-alert {
+    display: none;
+}
+
+h1 {
+    text-align: center;
+}
+
+#reroll,
+#lucky,
+#unlucky {
+    display: none;
+}
+
+.event-area {
+    display: none;
+    justify-content: center;
+    margin: 20px auto;
+}
+
+.event-content {
+    text-align: center;
+    padding: 20px;
+    border: 2px solid #a58400;
+    border-radius: 10px;
+}
+
+.random-event {
+    color: red;
+}
+
+select {
+    font-size: 18px;
+    padding: 12px 0px;
+}
+
+.player-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    font-size: 35px;
+    margin-top: 20px;
+}
+
+.player-card {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    text-align: center;
+}
+
+button {
+    padding: 12px 30px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.guide-area {
+    width: 800px;
+    max-width: calc(100% - 20px);
+    margin: 40px auto;
+    padding: 20px;
+
+    border: 1px solid #555;
+    border-radius: 12px;
+}
+
+h2 {
+    color: #ffcc00;
+}
+
+h3 {
+    margin-top: 30px;
+    margin-bottom: 10px;
+}

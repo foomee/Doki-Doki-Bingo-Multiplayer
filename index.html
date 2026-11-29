@@ -1,48 +1,172 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ビンゴバトル</title>
-    <link rel="stylesheet" href="src/style.css">    
+    <link rel="stylesheet" href="/src/style.css">
 </head>
+
 <body>
-    <h1>ビンゴバトル</h1>
 
-    <button id="create-room-button">ルームを作成</button>
+    <header>
+        <h1>ビンゴバトル</h1>
+        <p>みんなで遊ぶ、リアルタイムビンゴ！</p>
+    </header>
 
-    <p id="room-id"></p>
+    <main>
 
-    <hr>
+        <!-- ルーム管理 -->
+        <section id="room-menu">
 
-    <h2>ルームに参加</h2>
+            <h2>ゲームに参加する</h2>
 
-    <input
-        type="text"
-        id="join-room-id"
-        placeholder="ルームIDを入力"
-    >
+            <button id="open-create-modal">
+                ルームを作成する
+            </button>
 
-    <button id="join-room-button">参加する</button>
+            <button id="open-join-modal">
+                ルームに参加する
+            </button>
 
-    <p id="join-room-message"></p>
-    
-    <div class="container">
-        <div class="left">
-            <div class="bingo-table">
-            </div>        
+        </section>
+
+
+        <!-- ルーム作成モーダル -->
+        <div class="modal" id="create-modal">
+            <div class="modal-content">
+
+                <h2>ルームを作成</h2>
+
+                <input
+                    type="text"
+                    id="host-name"
+                    placeholder="プレイヤー名"
+                >
+
+                <button id="create-room-button">
+                    作成する
+                </button>
+
+                <button class="close-modal">
+                    閉じる
+                </button>
+
+                <p id="room-id"></p>
+
+            </div>
         </div>
 
-        <div class="right">
-            <div class="lottery">
-                <div id="result">?</div>
-                <button id="draw-button">抽選する</button>
-            </div>
-            <div class="history">
+
+        <!-- ルーム参加モーダル -->
+        <div class="modal" id="join-modal">
+            <div class="modal-content">
+
+                <h2>ルームに参加</h2>
+
+                <input
+                    type="text"
+                    id="join-room-id"
+                    placeholder="ルームID"
+                >
+
+                <input
+                    type="text"
+                    id="player-name"
+                    placeholder="プレイヤー名"
+                >
+
+                <button id="join-room-button">
+                    参加する
+                </button>
+
+                <button class="close-modal">
+                    閉じる
+                </button>
+
+                <p id="join-room-message"></p>
+
             </div>
         </div>
-    </div>
 
-    <script type="module" src="src/main.js"></script>
+
+        <!-- ゲーム画面 -->
+        <section id="game-area">
+
+            <!-- ルーム情報 -->
+            <div class="room-info">
+                <h2>ルーム情報</h2>
+                <p>ルームID：<span id="current-room-id">---</span></p>
+            </div>
+
+
+            <!-- プレイヤー一覧 -->
+            <div class="players-area">
+                <h2>プレイヤー</h2>
+                <div id="player-list">
+                </div>
+            </div>
+
+            <!-- ビンゴ時モーダル部分 -->
+            <div class="modal" id="bingo-modal">
+                <div class="modal-content">
+                    BINGO!!
+                </div>
+            </div>
+
+
+            <!-- ビンゴ抽選部分 -->
+            <div class="container">
+
+                <div class="left">
+
+                    <div class="bingo-table">
+                    </div>
+
+                </div>
+
+                <div class="right">
+
+                    <div class="lottery">
+
+                        <div id="result">?</div>
+
+                        <button id="draw-button" disabled>
+                            抽選する
+                        </button>
+
+                    </div>
+
+                    <div class="history">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- プレイヤーカード部分 -->
+            <div class="container player-area">
+
+                <div class="player-card">
+                </div>
+
+                <button id="generate-button">
+                    カードを生成する
+                </button>
+
+                <p>ビンゴ数：<span id="bingo-count">0</span></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="/src/main.js"></script>
+
 </body>
+
 </html>

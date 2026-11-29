@@ -7,7 +7,8 @@ import {
     addDoc,
     doc,
     getDoc,
-    onSnapshot
+    onSnapshot,
+    updateDoc
 } from "firebase/firestore";
 
 // HTML要素を取得
@@ -16,6 +17,10 @@ const roomIdElement = document.getElementById("room-id");
 const joinRoomIdInput = document.getElementById("join-room-id");
 const joinRoomButton = document.getElementById("join-room-button");
 const joinRoomMessage = document.getElementById("join-room-message");
+const drawButton = document.getElementById("draw-button");
+const drawResult = document.getElementById("draw-result");
+const playerCard = document.querySelector(".player-card");
+const generateButton = document.getElementById("generate-button");
 
 // ルーム作成ボタンをクリックしたときの処理
 createRoomButton.addEventListener("click", async function() {
@@ -95,6 +100,142 @@ joinRoomButton.addEventListener("click", async function() {
     } catch (error) {
         console.error("ルーム参加エラー:", error);
         joinRoomMessage.textContent = "エラーが発生しました。";
+    }
+
+});
+
+
+// 抽選ボタンをクリックしたときの処理
+drawButton.addEventListener("click", async function() {
+
+    // ルームIDを取得
+    const roomId = joinRoomIdInput.value.trim();
+
+    if (roomId === "") {
+        drawResult.textContent = "ルームに参加してください。";
+        return;
+    }
+
+    try {
+
+        // ルーム情報を取得
+        const roomRef = doc(db, "rooms", roomId);
+        const roomSnap = await getDoc(roomRef);
+
+        if (!roomSnap.exists()) {
+            drawResult.textContent = "ルームが見つかりません。";
+            return;
+        }
+
+        // 抽選済みの数字を取得
+        const roomData = roomSnap.data();
+        const drawnNumbers = roomData.drawnNumbers;
+
+        // 未抽選の数字を作成
+        const remainingNumbers = [];
+
+        for (let i = 1; i <= 75; i++) {
+            if (!drawnNumbers.includes(i)) {
+                remainingNumbers.push(i);
+            }
+        }
+
+        // 全ての数字を抽選済みの場合
+        if (remainingNumbers.length === 0) {
+            drawResult.textContent = "すべての数字を抽選しました！";
+            return;
+        }
+
+        // 未抽選の数字からランダムに選択
+        const randomIndex = Math.floor(Math.random() * remainingNumbers.length);
+        const selectedNumber = remainingNumbers[randomIndex];
+
+        // 抽選結果を追加
+        const newDrawnNumbers = [...drawnNumbers, selectedNumber];
+
+        // Firestoreを更新
+        await updateDoc(roomRef, {
+            drawnNumbers: newDrawnNumbers
+        });
+
+        drawResult.textContent = `抽選結果：${selectedNumber}`;
+
+        console.log("抽選結果:", selectedNumber);
+
+    } catch (error) {
+        console.error("抽選エラー:", error);
+    }
+
+});
+
+// 指定した範囲からランダムに数字を選ぶ関数
+function getRandomNumbers(min, max, count) {
+
+    const numbers = [];
+
+    // 指定された範囲の数字を配列に入れる
+    for (let number = min; number <= max; number += 1) {
+        numbers.push(number);
+    }
+
+    const selectedNumbers = [];
+
+    // 指定された個数だけランダムに選ぶ。通常は5
+    for (let i = 0; i < count; i += 1) {
+
+        const randomIndex = Math.floor(Math.random() * numbers.length);
+
+        selectedNumbers.push(numbers[randomIndex]);
+
+        numbers.splice(randomIndex, 1);
+    }
+
+    return selectedNumbers;
+}
+
+// カード生成ボタンの処理
+generateButton.addEventListener("click", function() {
+
+    // それぞれの列の数字をそれぞれの範囲内でランダムに取得する
+    const b = getRandomNumbers(1, 15, 5);
+    const i = getRandomNumbers(16, 30, 5);
+    const n = getRandomNumbers(31, 45, 4);
+    const g = getRandomNumbers(46, 60, 5);
+    const o = getRandomNumbers(61, 75, 5);
+
+    const columns = [b, i, n, g, o];
+
+    // カードを初期化
+    playerCard.innerHTML = "";
+
+    // 5行×5列のマスを生成
+    for (let row = 0; row < 5; row++) {
+
+        for (let col = 0; col < 5; col++) {
+
+            const cell = document.createElement("div");
+
+            // 中央はFREE
+            if (row === 2 && col === 2) {
+
+                cell.textContent = "FREE";
+                cell.classList.add("free");
+
+            } else {
+
+                // N列の中央より下は1つずらす
+                if (col === 2 && row > 2) {
+                    cell.textContent = columns[col][row - 1];
+
+                } else {
+                    cell.textContent = columns[col][row];
+                }
+
+            }
+
+            // カードにマスを追加
+            playerCard.appendChild(cell);
+        }
     }
 
 });
