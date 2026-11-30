@@ -28,6 +28,7 @@ const openJoinModalButton = document.getElementById("open-join-modal");
 const joinModal = document.getElementById("join-modal");
 const hostNameInput = document.getElementById("host-name");
 const playerNameInput = document.getElementById("player-name");
+const playerList = document.getElementById("player-list");
 
 // プレイヤーIDを取得
 let playerId = localStorage.getItem("player-id");
@@ -66,6 +67,42 @@ closeModalButtons.forEach(function(button) {
 
     });
 });
+
+
+// プレイヤー一覧をリアルタイム監視
+function listenPlayers(roomId) {
+
+    // プレイヤー一覧の場所を指定
+    const playersRef = collection(db, "rooms", roomId, "players");
+
+    // プレイヤー情報を監視
+    onSnapshot(playersRef, function(snapshot) {
+
+        // 一覧をいったん空にする
+        playerList.innerHTML = "";
+
+        // プレイヤーを1人ずつ表示
+        snapshot.forEach(function(playerDoc) {
+
+            const playerData = playerDoc.data();
+
+            // プレイヤー名を表示する要素を作成
+            const playerElement = document.createElement("p");
+
+            playerElement.textContent = playerData.name;
+
+            // ホストの場合は表示を追加
+            if (playerData.isHost) {
+                playerElement.textContent += "（ホスト）";
+            }
+
+            playerList.appendChild(playerElement);
+
+        });
+
+    });
+
+}
 
 // ルーム作成ボタンをクリックしたときの処理
 createRoomButton.addEventListener("click", async function() {
@@ -117,6 +154,8 @@ createRoomButton.addEventListener("click", async function() {
             playerId: playerId,
             name: hostName
         });
+
+        listenPlayers(roomId);
 
     } catch (error) {
         console.error("ルーム作成エラー:", error);
@@ -180,6 +219,8 @@ joinRoomButton.addEventListener("click", async function() {
             playerId: playerId,
             name: playerName
         });
+
+        listenPlayers(roomId);
 
         // ルーム情報をリアルタイム監視
         onSnapshot(roomRef, function(roomSnap) {
