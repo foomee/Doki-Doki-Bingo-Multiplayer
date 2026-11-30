@@ -25,6 +25,7 @@ const openCreateModalButton = document.getElementById("open-create-modal");
 const createModal = document.getElementById("create-modal");
 const openJoinModalButton = document.getElementById("open-join-modal");
 const joinModal = document.getElementById("join-modal");
+const hostNameInput = document.getElementById("host-name");
 
 // ルームに関するモーダルを開く処理
 openCreateModalButton.addEventListener("click", function() {
@@ -54,24 +55,53 @@ closeModalButtons.forEach(function(button) {
 // ルーム作成ボタンをクリックしたときの処理
 createRoomButton.addEventListener("click", async function() {
 
-    console.log("ルーム作成ボタンがクリックされた！");
+    // ホスト名を取得
+    const hostName = hostNameInput.value.trim();
+
+    if (hostName === "") {
+        alert("プレイヤー名を入力してください。");
+        return;
+    }
 
     try {
-        // Firestoreにルーム情報を追加
-        const docRef = await addDoc(collection(db, "rooms"), {
+
+        // ルームを作成
+        const roomRef = await addDoc(collection(db, "rooms"), {
             status: "waiting",
             drawnNumbers: [],
             createdAt: new Date()
         });
 
-        const roomId = docRef.id;
+        // ルームIDを取得
+        const roomId = roomRef.id;
 
+        // ホストをプレイヤーとして登録
+        const playerRef = await addDoc(
+            collection(db, "rooms", roomId, "players"),
+            {
+                name: hostName,
+                bingoCount: 0,
+                isHost: true
+            }
+        );
+
+        // ルームにホストのプレイヤーIDを保存
+        await updateDoc(roomRef, {
+            hostId: playerRef.id
+        });
+
+        // ルームIDを表示
         roomIdElement.textContent = `ルームID：${roomId}`;
 
+        // ゲーム画面を表示
         document.getElementById("game-area").style.display = "block";
 
         console.log("ルーム作成成功！");
         console.log("ルームID:", roomId);
+        console.log("ホスト情報:", {
+            playerId: playerRef.id,
+            name: hostName
+        });
 
     } catch (error) {
         console.error("ルーム作成エラー:", error);
