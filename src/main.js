@@ -8,7 +8,8 @@ import {
     doc,
     getDoc,
     onSnapshot,
-    updateDoc
+    updateDoc,
+    setDoc
 } from "firebase/firestore";
 
 // HTML要素を取得
@@ -26,6 +27,20 @@ const createModal = document.getElementById("create-modal");
 const openJoinModalButton = document.getElementById("open-join-modal");
 const joinModal = document.getElementById("join-modal");
 const hostNameInput = document.getElementById("host-name");
+const playerNameInput = document.getElementById("player-name");
+
+// プレイヤーIDを取得
+let playerId = localStorage.getItem("player-id");
+
+// IDが存在しない場合は新しく発行
+if (playerId === null) {
+    playerId = crypto.randomUUID();
+
+    // ブラウザに保存
+    localStorage.setItem("player-id", playerId);
+}
+
+console.log("プレイヤーID:", playerId);
 
 // ルームに関するモーダルを開く処理
 openCreateModalButton.addEventListener("click", function() {
@@ -75,19 +90,19 @@ createRoomButton.addEventListener("click", async function() {
         // ルームIDを取得
         const roomId = roomRef.id;
 
-        // ホストをプレイヤーとして登録
-        const playerRef = await addDoc(
-            collection(db, "rooms", roomId, "players"),
-            {
-                name: hostName,
-                bingoCount: 0,
-                isHost: true
-            }
-        );
+        // ホストのプレイヤーIDを使ってドキュメントを指定
+        const playerRef = doc(db, "rooms", roomId, "players", playerId);
 
-        // ルームにホストのプレイヤーIDを保存
+        // ホスト情報を登録
+        await setDoc(playerRef, {
+            name: hostName,
+            bingoCount: 0,
+            isHost: true
+        });
+
+        // ルームにホストIDを保存
         await updateDoc(roomRef, {
-            hostId: playerRef.id
+            hostId: playerId
         });
 
         // ルームIDを表示
@@ -99,7 +114,7 @@ createRoomButton.addEventListener("click", async function() {
         console.log("ルーム作成成功！");
         console.log("ルームID:", roomId);
         console.log("ホスト情報:", {
-            playerId: playerRef.id,
+            playerId: playerId,
             name: hostName
         });
 
@@ -112,49 +127,66 @@ createRoomButton.addEventListener("click", async function() {
 // ルーム参加ボタンをクリックしたときの処理
 joinRoomButton.addEventListener("click", async function() {
 
-    // 入力されたルームIDを取得
+    // ルームIDとプレイヤー名を取得
     const roomId = joinRoomIdInput.value.trim();
+    const playerName = playerNameInput.value.trim();
 
-    // 入力チェック
     if (roomId === "") {
         joinRoomMessage.textContent = "ルームIDを入力してください。";
         return;
     }
 
+    if (playerName === "") {
+        joinRoomMessage.textContent = "プレイヤー名を入力してください。";
+        return;
+    }
+
     try {
 
-        // 取得したいルームを指定
+        // ルームを取得
         const roomRef = doc(db, "rooms", roomId);
-
-        // ルームが存在するか確認
         const roomSnap = await getDoc(roomRef);
 
+        // ルームが存在しない場合
         if (!roomSnap.exists()) {
             joinRoomMessage.textContent = "ルームが見つかりませんでした。";
             return;
         }
 
-        // ルームのデータを取得
-        const roomData = roomSnap.data();
+        // プレイヤーIDを使ってドキュメントを指定
+        const playerRef = doc(db, "rooms", roomId, "players", playerId);
 
-        joinRoomMessage.textContent = "ルームが見つかりました！";
+        // すでに登録されているか確認
+        const playerSnap = await getDoc(playerRef);
 
-        console.log("ルーム情報:", roomData);
+        if (!playerSnap.exists()) {
+
+            // 登録されていなければ追加
+            await setDoc(playerRef, {
+                name: playerName,
+                bingoCount: 0,
+                isHost: false
+            });
+
+        }
+
+        joinRoomMessage.textContent = "ルームに参加しました！";
 
         // ゲーム画面を表示
         document.getElementById("game-area").style.display = "block";
 
-        // ルーム情報の変更を監視
+        console.log("参加成功！");
+        console.log("プレイヤー情報:", {
+            playerId: playerId,
+            name: playerName
+        });
+
+        // ルーム情報をリアルタイム監視
         onSnapshot(roomRef, function(roomSnap) {
-
             if (roomSnap.exists()) {
-
                 const updatedRoomData = roomSnap.data();
-
                 console.log("ルーム情報の更新:", updatedRoomData);
-
             }
-
         });
 
     } catch (error) {
