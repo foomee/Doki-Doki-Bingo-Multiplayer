@@ -21,9 +21,40 @@ const drawButton = document.getElementById("draw-button");
 const drawResult = document.getElementById("draw-result");
 const playerCard = document.querySelector(".player-card");
 const generateButton = document.getElementById("generate-button");
+const openCreateModalButton = document.getElementById("open-create-modal");
+const createModal = document.getElementById("create-modal");
+const openJoinModalButton = document.getElementById("open-join-modal");
+const joinModal = document.getElementById("join-modal");
+
+// ルームに関するモーダルを開く処理
+openCreateModalButton.addEventListener("click", function() {
+    createModal.style.display = "flex";
+});
+
+openJoinModalButton.addEventListener("click", function() {
+    joinModal.style.display = "flex";
+});
+
+// 閉じるボタンをすべて取得
+const closeModalButtons = document.querySelectorAll(".close-modal");
+
+// それぞれのボタンにクリックイベントを登録
+closeModalButtons.forEach(function(button) {
+    button.addEventListener("click", function() {
+
+        // クリックされたボタンが属するモーダルを取得
+        const modal = button.closest(".modal");
+
+        // モーダルを非表示にする
+        modal.style.display = "none";
+
+    });
+});
 
 // ルーム作成ボタンをクリックしたときの処理
 createRoomButton.addEventListener("click", async function() {
+
+    console.log("ルーム作成ボタンがクリックされた！");
 
     try {
         // Firestoreにルーム情報を追加
@@ -33,11 +64,11 @@ createRoomButton.addEventListener("click", async function() {
             createdAt: new Date()
         });
 
-        // 作成したルームのIDを取得
         const roomId = docRef.id;
 
-        // 画面にルームIDを表示
         roomIdElement.textContent = `ルームID：${roomId}`;
+
+        document.getElementById("game-area").style.display = "block";
 
         console.log("ルーム作成成功！");
         console.log("ルームID:", roomId);
@@ -61,41 +92,40 @@ joinRoomButton.addEventListener("click", async function() {
     }
 
     try {
+
         // 取得したいルームを指定
         const roomRef = doc(db, "rooms", roomId);
+
+        // ルームが存在するか確認
+        const roomSnap = await getDoc(roomRef);
+
+        if (!roomSnap.exists()) {
+            joinRoomMessage.textContent = "ルームが見つかりませんでした。";
+            return;
+        }
+
+        // ルームのデータを取得
+        const roomData = roomSnap.data();
+
+        joinRoomMessage.textContent = "ルームが見つかりました！";
+
+        console.log("ルーム情報:", roomData);
+
+        // ゲーム画面を表示
+        document.getElementById("game-area").style.display = "block";
 
         // ルーム情報の変更を監視
         onSnapshot(roomRef, function(roomSnap) {
 
             if (roomSnap.exists()) {
 
-                // ルームのデータを取得
-                const roomData = roomSnap.data();
+                const updatedRoomData = roomSnap.data();
 
-                joinRoomMessage.textContent = "ルームが見つかりました！";
+                console.log("ルーム情報の更新:", updatedRoomData);
 
-                console.log("ルーム情報:", roomData);
-
-            } else {
-                joinRoomMessage.textContent = "ルームが見つかりませんでした。";
             }
 
         });
-
-
-        // ルームが存在するか確認
-        if (roomSnap.exists()) {
-
-            // ルームのデータを取得
-            const roomData = roomSnap.data();
-
-            joinRoomMessage.textContent = "ルームが見つかりました！";
-
-            console.log("ルーム情報:", roomData);
-
-        } else {
-            joinRoomMessage.textContent = "ルームが見つかりませんでした。";
-        }
 
     } catch (error) {
         console.error("ルーム参加エラー:", error);

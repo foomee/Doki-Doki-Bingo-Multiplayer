@@ -8,6 +8,39 @@ body {
     color: white;
 }
 
+header {
+    padding: 20px;
+    text-align: center;
+}
+
+#room-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    margin: 60px auto;
+}
+
+#room-menu button {
+    width: 250px;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+}
+
+.room-info,
+.players-area {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    border: 1px solid #555;
+    border-radius: 10px;
+}
+
 /* モーダルの背景 */
 .modal {
     display: none;
@@ -25,16 +58,29 @@ body {
 /* モーダル本体 */
 .modal-content {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 20px;
 
     width: 400px;
-    height: 250px;
+    max-width: calc(100% - 40px);
+    padding: 30px;
 
-    border: 5px solid #ffcc00;
+    border: 2px solid #ffcc00;
     border-radius: 20px;
 
     background-color: #222;
+    color: white;
+
+    font-size: 18px;
+}
+
+#bingo-modal .modal-content {
+    height: 250px;
+
+    border: 5px solid #ffcc00;
+
     color: #ffcc00;
 
     font-size: 60px;
@@ -138,7 +184,9 @@ h1 {
     text-align: center;
 }
 
-#reroll,
+
+
+/* #reroll, 
 #lucky,
 #unlucky {
     display: none;
@@ -164,7 +212,7 @@ h1 {
 select {
     font-size: 18px;
     padding: 12px 0px;
-}
+} */
 
 .player-area {
     display: flex;
