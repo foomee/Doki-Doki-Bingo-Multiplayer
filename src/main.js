@@ -75,6 +75,20 @@ function updateBingoTable(drawnNumbers) {
 
 }
 
+// プレイヤーカードを更新
+function updatePlayerCard(number) {
+
+    // 抽選された数字と同じマスを取得
+    const playerCell = playerCard.querySelector(
+        `[data-number="${number}"]`
+    );
+
+    // 該当するマスがあれば色を付ける
+    if (playerCell) {
+        playerCell.classList.add("drawn");
+    }
+}
+
 // 抽選履歴を更新
 function updateHistory(drawnNumbers) {
 
@@ -419,13 +433,10 @@ async function drawAnimation(randomNumber, drawnNumbers) {
     updateBingoTable([randomNumber]);
 
     // 抽選履歴を更新
-    updateHistory(currentDrawnNumbers);
-
-    // ビンゴ表を更新
-    updateBingoTable([randomNumber]);
-
-    // 抽選履歴を更新
     updateHistory(drawnNumbers);
+
+    // プレイヤーカードを更新
+    updatePlayerCard(randomNumber);
 
 }
 
@@ -553,6 +564,9 @@ generateButton.addEventListener("click", function() {
                 } else {
                     cell.textContent = columns[col][row];
                 }
+
+                // 数字をdata属性に保存
+                cell.dataset.number = cell.textContent;
 
             }
 

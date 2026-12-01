@@ -11,3 +11,6 @@ dist/
 # OSが自動生成するファイル
 .DS_Store
 Thumbs.db
+
+# Firebase設定ファイル
+src/firebase.js
