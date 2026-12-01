@@ -36,6 +36,64 @@ const joinModal = document.getElementById("join-modal");
 const hostNameInput = document.getElementById("host-name");
 const playerNameInput = document.getElementById("player-name");
 const playerList = document.getElementById("player-list");
+const history = document.querySelector(".history");
+
+// ビンゴ表を生成する
+const bingoTable = document.querySelector(".bingo-table");
+
+for (let number = 1; number <= 75; number += 1) {
+
+    // 数字のマスを作成
+    const cell = document.createElement("div");
+
+    // 数字を表示
+    cell.textContent = number;
+
+    // 数字をdata属性に保存
+    cell.dataset.number = number;
+
+    // ビンゴ表に追加
+    bingoTable.appendChild(cell);
+}
+
+// ビンゴ表を更新
+function updateBingoTable(drawnNumbers) {
+
+    drawnNumbers.forEach(function(number) {
+
+        // 抽選された数字のセルを取得
+        const drawnCell = bingoTable.querySelector(
+            `[data-number="${number}"]`
+        );
+
+        // 抽選済みクラスを追加
+        if (drawnCell) {
+            drawnCell.classList.add("drawn");
+        }
+
+    });
+
+}
+
+// 抽選履歴を更新
+function updateHistory(drawnNumbers) {
+
+    // 履歴をいったん空にする
+    history.innerHTML = "";
+
+    // 抽選済み数字を表示
+    drawnNumbers.forEach(function(number) {
+
+        const historyItem = document.createElement("div");
+
+        historyItem.textContent = number;
+        historyItem.dataset.number = number;
+
+        history.appendChild(historyItem);
+
+    });
+
+}
 
 // 自分がホストかどうか
 let isHost = false;
@@ -124,7 +182,7 @@ function listenRoom(roomId) {
                 const latestNumber = drawnNumbers[drawnNumbers.length - 1];
 
                 // 抽選アニメーション
-                drawAnimation(latestNumber);
+                drawAnimation(latestNumber, drawnNumbers);
 
             }
 
@@ -321,7 +379,7 @@ joinRoomButton.addEventListener("click", async function() {
 
 
 // 抽選演出
-async function drawAnimation(randomNumber) {
+async function drawAnimation(randomNumber, drawnNumbers) {
 
     // result-popをリセット
     drawResult.classList.remove("result-pop");
@@ -356,6 +414,18 @@ async function drawAnimation(randomNumber) {
 
     // 弾むアニメーション
     drawResult.classList.add("result-pop");
+
+    // ビンゴ表を更新
+    updateBingoTable([randomNumber]);
+
+    // 抽選履歴を更新
+    updateHistory(currentDrawnNumbers);
+
+    // ビンゴ表を更新
+    updateBingoTable([randomNumber]);
+
+    // 抽選履歴を更新
+    updateHistory(drawnNumbers);
 
 }
 
