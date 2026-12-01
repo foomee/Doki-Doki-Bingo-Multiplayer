@@ -12,6 +12,13 @@ import {
     setDoc
 } from "firebase/firestore";
 
+// アニメーション用の数字
+const numbers = [];
+
+for (let i = 1; i <= 75; i++) {
+    numbers.push(i);
+}
+
 // HTML要素を取得
 const createRoomButton = document.getElementById("create-room-button");
 const roomIdElement = document.getElementById("room-id");
@@ -82,6 +89,9 @@ function listenRoom(roomId) {
     // 監視するルームを指定
     const roomRef = doc(db, "rooms", roomId);
 
+    // 前回の抽選済み数字を保存
+    let previousDrawnNumbers = null;
+
     // ルーム情報を監視
     onSnapshot(roomRef, function(snapshot) {
 
@@ -95,6 +105,33 @@ function listenRoom(roomId) {
 
         // 抽選済みの数字を取得
         const drawnNumbers = roomData.drawnNumbers;
+
+        // 初回読み込み
+        if (previousDrawnNumbers === null) {
+
+            if (drawnNumbers.length === 0) {
+                drawResult.textContent = "?";
+            } else {
+                const latestNumber = drawnNumbers[drawnNumbers.length - 1];
+                drawResult.textContent = `抽選結果：${latestNumber}`;
+            }
+
+        } else {
+
+            // 新しい数字が追加されたか確認
+            if (drawnNumbers.length > previousDrawnNumbers.length) {
+
+                const latestNumber = drawnNumbers[drawnNumbers.length - 1];
+
+                // 抽選アニメーション
+                drawAnimation(latestNumber);
+
+            }
+
+        }
+
+        // 今回の抽選済み数字を保存
+        previousDrawnNumbers = [...drawnNumbers];
 
         console.log("抽選済みの数字:", drawnNumbers);
 
@@ -283,6 +320,46 @@ joinRoomButton.addEventListener("click", async function() {
 });
 
 
+// 抽選演出
+async function drawAnimation(randomNumber) {
+
+    // result-popをリセット
+    drawResult.classList.remove("result-pop");
+
+    // 抽選中のクラスを追加
+    drawResult.classList.add("drawing");
+
+    // ランダムな数字を表示
+    const timerId = setInterval(function() {
+
+        const randomIndex = Math.floor(Math.random() * numbers.length);
+        const animationNumber = numbers[randomIndex];
+
+        drawResult.textContent = animationNumber;
+
+    }, 25);
+
+    // 774ミリ秒待機
+    await new Promise(resolve => setTimeout(resolve, 774));
+
+    // 抽選確定音
+    const drawnSound = new Audio("sounds/drawn.mp3");
+    drawnSound.play();
+
+    // アニメーション終了
+    drawResult.classList.remove("drawing");
+
+    clearInterval(timerId);
+
+    // 抽選結果を確定
+    drawResult.textContent = `${randomNumber}`;
+
+    // 弾むアニメーション
+    drawResult.classList.add("result-pop");
+
+}
+
+
 // 抽選ボタンをクリックしたときの処理
 drawButton.addEventListener("click", async function() {
 
@@ -335,8 +412,6 @@ drawButton.addEventListener("click", async function() {
         await updateDoc(roomRef, {
             drawnNumbers: newDrawnNumbers
         });
-
-        drawResult.textContent = `抽選結果：${selectedNumber}`;
 
         console.log("抽選結果:", selectedNumber);
 
