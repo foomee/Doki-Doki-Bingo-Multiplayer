@@ -19,7 +19,7 @@ const joinRoomIdInput = document.getElementById("join-room-id");
 const joinRoomButton = document.getElementById("join-room-button");
 const joinRoomMessage = document.getElementById("join-room-message");
 const drawButton = document.getElementById("draw-button");
-const drawResult = document.getElementById("draw-result");
+const drawResult = document.getElementById("result");
 const playerCard = document.querySelector(".player-card");
 const generateButton = document.getElementById("generate-button");
 const openCreateModalButton = document.getElementById("open-create-modal");
@@ -29,6 +29,9 @@ const joinModal = document.getElementById("join-modal");
 const hostNameInput = document.getElementById("host-name");
 const playerNameInput = document.getElementById("player-name");
 const playerList = document.getElementById("player-list");
+
+// 自分がホストかどうか
+let isHost = false;
 
 // プレイヤーIDを取得
 let playerId = localStorage.getItem("player-id");
@@ -42,6 +45,10 @@ if (playerId === null) {
 }
 
 console.log("プレイヤーID:", playerId);
+
+// 現在参加しているルームID
+let currentRoomId = null;
+
 
 // ルームに関するモーダルを開く処理
 openCreateModalButton.addEventListener("click", function() {
@@ -67,6 +74,32 @@ closeModalButtons.forEach(function(button) {
 
     });
 });
+
+
+// ルーム情報をリアルタイム監視
+function listenRoom(roomId) {
+
+    // 監視するルームを指定
+    const roomRef = doc(db, "rooms", roomId);
+
+    // ルーム情報を監視
+    onSnapshot(roomRef, function(snapshot) {
+
+        // ルームが存在するか確認
+        if (!snapshot.exists()) {
+            return;
+        }
+
+        // ルーム情報を取得
+        const roomData = snapshot.data();
+
+        // 抽選済みの数字を取得
+        const drawnNumbers = roomData.drawnNumbers;
+
+        console.log("抽選済みの数字:", drawnNumbers);
+
+    });
+}
 
 
 // プレイヤー一覧をリアルタイム監視
@@ -127,6 +160,8 @@ createRoomButton.addEventListener("click", async function() {
         // ルームIDを取得
         const roomId = roomRef.id;
 
+        currentRoomId = roomId;
+
         // ホストのプレイヤーIDを使ってドキュメントを指定
         const playerRef = doc(db, "rooms", roomId, "players", playerId);
 
@@ -136,6 +171,8 @@ createRoomButton.addEventListener("click", async function() {
             bingoCount: 0,
             isHost: true
         });
+
+        isHost = true;
 
         // ルームにホストIDを保存
         await updateDoc(roomRef, {
@@ -157,6 +194,8 @@ createRoomButton.addEventListener("click", async function() {
 
         listenPlayers(roomId);
 
+        listenRoom(roomId);
+
     } catch (error) {
         console.error("ルーム作成エラー:", error);
     }
@@ -170,7 +209,9 @@ joinRoomButton.addEventListener("click", async function() {
     const roomId = joinRoomIdInput.value.trim();
     const playerName = playerNameInput.value.trim();
 
-    if (roomId === "") {
+    currentRoomId = roomId;
+
+    if (!roomId) {
         joinRoomMessage.textContent = "ルームIDを入力してください。";
         return;
     }
@@ -209,6 +250,8 @@ joinRoomButton.addEventListener("click", async function() {
 
         }
 
+        isHost = false;
+
         joinRoomMessage.textContent = "ルームに参加しました！";
 
         // ゲーム画面を表示
@@ -221,6 +264,8 @@ joinRoomButton.addEventListener("click", async function() {
         });
 
         listenPlayers(roomId);
+
+        listenRoom(roomId);
 
         // ルーム情報をリアルタイム監視
         onSnapshot(roomRef, function(roomSnap) {
@@ -242,7 +287,7 @@ joinRoomButton.addEventListener("click", async function() {
 drawButton.addEventListener("click", async function() {
 
     // ルームIDを取得
-    const roomId = joinRoomIdInput.value.trim();
+    const roomId = currentRoomId;
 
     if (roomId === "") {
         drawResult.textContent = "ルームに参加してください。";
@@ -369,6 +414,11 @@ generateButton.addEventListener("click", function() {
             // カードにマスを追加
             playerCard.appendChild(cell);
         }
+    }
+
+    // ホストの場合だけ抽選ボタンを有効化
+    if (isHost) {
+        drawButton.disabled = false;
     }
 
 });
