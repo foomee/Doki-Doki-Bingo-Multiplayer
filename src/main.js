@@ -46,6 +46,10 @@ for (let number = 1; number <= 75; number += 1) {
     // 数字のマスを作成
     const cell = document.createElement("div");
 
+    // ビンゴ判定用
+    cell.dataset.row = row;
+    cell.dataset.col = col;
+
     // 数字を表示
     cell.textContent = number;
 
@@ -88,6 +92,15 @@ function updatePlayerCard(number) {
         playerCell.classList.add("drawn");
     }
 }
+
+// プレイヤーカードのマーク状態
+let marked = [
+    [false, false, false, false, false],
+    [false, false, false, false, false],
+    [false, false, true, false, false],
+    [false, false, false, false, false],
+    [false, false, false, false, false]
+];
 
 // 抽選履歴を更新
 function updateHistory(drawnNumbers) {
@@ -541,6 +554,15 @@ generateButton.addEventListener("click", function() {
 
     // カードを初期化
     playerCard.innerHTML = "";
+
+    // マーク状態を初期化
+    marked = [
+        [false, false, false, false, false],
+        [false, false, false, false, false],
+        [false, false, true, false, false],
+        [false, false, false, false, false],
+        [false, false, false, false, false]
+    ];
 
     // 5行×5列のマスを生成
     for (let row = 0; row < 5; row++) {
