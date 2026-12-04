@@ -37,6 +37,7 @@ const hostNameInput = document.getElementById("host-name");
 const playerNameInput = document.getElementById("player-name");
 const playerList = document.getElementById("player-list");
 const history = document.querySelector(".history");
+const bingoCountElement = document.getElementById("bingo-count");
 
 // ビンゴ表を生成する
 const bingoTable = document.querySelector(".bingo-table");
@@ -87,10 +88,101 @@ function updatePlayerCard(number) {
         `[data-number="${number}"]`
     );
 
-    // 該当するマスがあれば色を付ける
     if (playerCell) {
         playerCell.classList.add("drawn");
+
+        // マスの行と列を取得
+        const row = Number(playerCell.dataset.row);
+        const col = Number(playerCell.dataset.col);
+
+        // マーク状態を更新
+        marked[row][col] = true;
+
+        const bingoCount = checkBingo();
+        bingoCountElement.textContent = bingoCount;
     }
+}
+
+// ビンゴ判定
+function checkBingo() {
+
+    // ビンゴライン数
+    let bingoCount = 0;
+
+    // 横列のビンゴ判定
+    for (let row = 0; row < 5; row++) {
+
+        let isBingo = true;
+
+        for (let col = 0; col < 5; col++) {
+
+            if (marked[row][col] === false) {
+                isBingo = false;
+                break;
+            }
+
+        }
+
+        if (isBingo) {
+            bingoCount++;
+        }
+
+    }
+
+    // 縦列のビンゴ判定
+    for (let col = 0; col < 5; col++) {
+
+        let isBingo = true;
+
+        for (let row = 0; row < 5; row++) {
+
+            if (marked[row][col] === false) {
+                isBingo = false;
+                break;
+            }
+
+        }
+
+        if (isBingo) {
+            bingoCount++;
+        }
+
+    }
+
+    // 左上から右下への斜めビンゴ判定
+    let isBingo = true;
+
+    for (let i = 0; i < 5; i++) {
+
+        if (marked[i][i] === false) {
+            isBingo = false;
+            break;
+        }
+
+    }
+
+    if (isBingo) {
+        bingoCount++;
+    }
+
+    // 右上から左下への斜めビンゴ判定
+    isBingo = true;
+
+    for (let i = 0; i < 5; i++) {
+
+        if (marked[i][4 - i] === false) {
+            isBingo = false;
+            break;
+        }
+
+    }
+
+    if (isBingo) {
+        bingoCount++;
+    }
+
+    return bingoCount;
+
 }
 
 // プレイヤーカードのマーク状態
