@@ -47,10 +47,6 @@ for (let number = 1; number <= 75; number += 1) {
     // 数字のマスを作成
     const cell = document.createElement("div");
 
-    // ビンゴ判定用
-    cell.dataset.row = row;
-    cell.dataset.col = col;
-
     // 数字を表示
     cell.textContent = number;
 
@@ -662,6 +658,10 @@ generateButton.addEventListener("click", function() {
         for (let col = 0; col < 5; col++) {
 
             const cell = document.createElement("div");
+
+            // ビンゴ判定用
+            cell.dataset.row = row;
+            cell.dataset.col = col;
 
             // 中央はFREE
             if (row === 2 && col === 2) {
